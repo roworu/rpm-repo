@@ -5,29 +5,34 @@ set -euo pipefail
 root=$(cd "$(dirname "$0")/.." && pwd)
 cd "$root"
 
+api() { curl -fsSL ${GH_TOKEN:+-H "Authorization: Bearer $GH_TOKEN"} "https://api.github.com/repos/$repo/$1"; }
+
 for conf in packages/*/upstream; do
     dir=$(dirname "$conf")
     pkg=$(basename "$dir")
     spec=$dir/$pkg.spec
-    unset repo checksums
+    unset repo tags
     . "$conf"
 
-    tag=$(curl -fsSL ${GH_TOKEN:+-H "Authorization: Bearer $GH_TOKEN"} \
-        "https://api.github.com/repos/$repo/releases/latest" | jq -r .tag_name)
-    latest=${tag#v}
+    if [ -n "${tags:-}" ]; then
+        latest=$(api "tags?per_page=100" | jq -r '.[].name' | grep -E "$tags" | sed 's/^v//' | sort -V | tail -1)
+    else
+        latest=$(api releases/latest | jq -r .tag_name | sed 's/^v//')
+    fi
     current=$(awk '/^Version:/ {print $2; exit}' "$spec")
     [ "$latest" != "$current" ] || continue
     [ "$(printf '%s\n%s\n' "$current" "$latest" | sort -V | tail -1)" = "$latest" ] || continue
 
-    sums=$(curl -fsSL "https://github.com/$repo/releases/download/$tag/${checksums//\{version\}/$latest}")
-    : > "$dir/sha256sums.new"
-    while read -r _ name; do
-        grep -F "  ${name//$current/$latest}" <<<"$sums" >> "$dir/sha256sums.new" \
-            || { echo "$pkg: no checksum for ${name//$current/$latest}" >&2; exit 1; }
-    done < "$dir/sha256sums"
-    mv "$dir/sha256sums.new" "$dir/sha256sums"
-
     sed -i -e "s/^\(Version:\s*\).*/\1$latest/" -e 's/^\(Release:\s*\)[0-9]*/\11/' \
         -e "/^%changelog/a * $(date '+%a %b %d %Y') github-actions - $latest-1\n- update to $latest\n" "$spec"
+
+    # pin checksums of the new sources
+    tmp=$(mktemp -d)
+    awk '/^Source[0-9]*:/ && $2 ~ /^https?:/ {print $2}' "$spec" \
+        | sed -e "s/%{version}/$latest/g" -e "s/%{name}/$pkg/g" | while read -r url; do
+        curl -fsSL -o "$tmp/$(basename "$url")" "$url"
+    done
+    (cd "$tmp" && sha256sum *) > "$dir/sha256sums"
+    rm -rf "$tmp"
     echo "$pkg: $current -> $latest"
 done

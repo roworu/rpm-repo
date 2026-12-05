@@ -11,7 +11,12 @@ rm -rf "$top"
 mkdir -p "$top/SOURCES" "$root/out/rpms"
 
 spectool -g -C "$top/SOURCES" "$dir/$pkg.spec"
-(cd "$top/SOURCES" && sha256sum -c "$dir/sha256sums")
+if [ -f "$dir/sha256sums" ]; then
+    (cd "$top/SOURCES" && sha256sum -c "$dir/sha256sums")
+fi
+# local sources (e.g. lockfiles) live next to the spec
+find "$dir" -maxdepth 1 -type f ! -name "$pkg.spec" ! -name sha256sums ! -name upstream \
+    -exec cp -n {} "$top/SOURCES/" \;
 
 rpmbuild --define "_topdir $top" -bb "$dir/$pkg.spec"
 cp "$top"/RPMS/*/*.rpm "$root/out/rpms/"
