@@ -18,7 +18,7 @@ jobs:
       - run: scripts/check-updates.sh
         env:
           GH_TOKEN: ${{ github.token }}
-      - uses: peter-evans/create-pull-request@v7
+      - uses: peter-evans/create-pull-request@v8
         with:
           branch: update-packages
           commit-message: update packages to latest upstream releases
