@@ -5,6 +5,7 @@ Summary:        Fish-like syntax highlighting for zsh
 License:        BSD-3-Clause
 URL:            https://github.com/zsh-users/zsh-syntax-highlighting
 Source0:        %{url}/archive/refs/tags/%{version}.tar.gz#/%{name}-%{version}.tar.gz
+BuildRequires:  make
 Requires:       zsh
 BuildArch:      noarch
 
