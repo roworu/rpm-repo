@@ -19,11 +19,31 @@ createrepo_c "$repo"
 # pages has no directory listing, so generate index pages
 index() { # <output> <path to site root> <path to rpms>
     {
-        echo '<!doctype html><meta charset="utf-8"><title>rpm-repo</title><h1>rpm-repo</h1>'
-        echo "<p><a href=\"${2}personal.repo\">personal.repo</a> · <a href=\"${2}RPM-GPG-KEY\">RPM-GPG-KEY</a></p>"
-        echo '<table><tr><th>package<th>version<th>summary'
+        cat <<HTML
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>rpm-repo</title>
+<style>
+:root { color-scheme: light dark; }
+body { font: 16px/1.5 system-ui, sans-serif; max-width: 56rem; margin: 2rem auto; padding: 0 1rem; }
+pre { padding: .75rem 1rem; border-radius: .5rem; background: rgba(127,127,127,.15); overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+th, td { padding: .5rem .75rem; text-align: left; border-bottom: 1px solid rgba(127,127,127,.3); }
+th { font-size: .85rem; text-transform: uppercase; opacity: .7; }
+a { color: #2f81f7; text-decoration: none; }
+a:hover { text-decoration: underline; }
+</style>
+<h1>rpm-repo</h1>
+<p>personal rpm repository for EL10 (RHEL, AlmaLinux, Rocky), x86_64.</p>
+<pre>sudo curl -fsSLo /etc/yum.repos.d/personal.repo https://roworu.github.io/rpm-repo/personal.repo
+sudo dnf install &lt;package&gt;</pre>
+<p><a href="${2}personal.repo">personal.repo</a> · <a href="${2}RPM-GPG-KEY">RPM-GPG-KEY</a></p>
+<table>
+<tr><th>package<th>version<th>summary<th>
+HTML
         for f in "$repo"/*.rpm; do
-            rpm -qp --qf "<tr><td><a href=\"$3%{name}-%{version}-%{release}.%{arch}.rpm\">%{name}</a><td>%{version}-%{release}<td>%{summary}\n" "$f"
+            rpm -qp --qf "<tr><td><a href=\"%{url}\">%{name}</a><td>%{version}-%{release}<td>%{summary}<td><a href=\"$3%{name}-%{version}-%{release}.%{arch}.rpm\">rpm</a>\n" "$f"
         done
         echo '</table>'
     } > "$1"
