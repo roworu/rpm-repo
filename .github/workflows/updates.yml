@@ -1,0 +1,25 @@
+name: updates
+
+on:
+  schedule:
+    - cron: "17 5 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: scripts/check-updates.sh
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - uses: peter-evans/create-pull-request@v7
+        with:
+          branch: update-packages
+          commit-message: update packages to latest upstream releases
+          title: update packages to latest upstream releases
+          body: automated upstream version bump, see changed packages in the diff
