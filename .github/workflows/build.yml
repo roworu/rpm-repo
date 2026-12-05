@@ -16,7 +16,7 @@ jobs:
     container: almalinux:10
     steps:
       - run: dnf -y install rpm-build rpmdevtools
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: build all packages
         run: for d in packages/*/; do scripts/build-package.sh "$(basename "$d")"; done
       - uses: actions/upload-artifact@v7
@@ -33,7 +33,7 @@ jobs:
     environment: release
     steps:
       - run: dnf -y install rpm-sign createrepo_c gnupg2 tar gzip
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/download-artifact@v8
         with:
           name: rpms
