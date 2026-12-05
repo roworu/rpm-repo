@@ -18,5 +18,5 @@ fi
 find "$dir" -maxdepth 1 -type f ! -name "$pkg.spec" ! -name sha256sums ! -name upstream \
     -exec cp -n {} "$top/SOURCES/" \;
 
-rpmbuild --define "_topdir $top" -bb "$dir/$pkg.spec"
+rpmbuild --define "_topdir $top" --define "_binary_payload w9T0.xzdio" -bb "$dir/$pkg.spec"
 cp "$top"/RPMS/*/*.rpm "$root/out/rpms/"
