@@ -34,7 +34,7 @@ jobs:
     steps:
       - run: dnf -y install rpm-sign createrepo_c gnupg2 tar gzip
       - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: rpms
           path: out/rpms
