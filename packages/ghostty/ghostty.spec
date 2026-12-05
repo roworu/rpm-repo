@@ -6,7 +6,7 @@
 
 Name:           ghostty
 Version:        1.4.0
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Fast, feature-rich, GPU-accelerated terminal emulator
 License:        MIT
 URL:            https://ghostty.org
@@ -42,6 +42,9 @@ SH
 chmod 0755 %{buildroot}%{_bindir}/ghostty
 install -Dpm 0644 squashfs-root/share/applications/com.mitchellh.ghostty.desktop \
     %{buildroot}%{_datadir}/applications/com.mitchellh.ghostty.desktop
+# dbus activation needs service files that the appimage keeps under /opt, run plain Exec instead
+sed -i -e '/^DBusActivatable=/d' -e 's/ --gtk-single-instance=true//' \
+    %{buildroot}%{_datadir}/applications/com.mitchellh.ghostty.desktop
 install -d %{buildroot}%{_datadir}/icons
 cp -a squashfs-root/share/icons/hicolor %{buildroot}%{_datadir}/icons/
 install -Dpm 0644 squashfs-root/share/bash-completion/completions/ghostty.bash \
@@ -61,5 +64,8 @@ install -Dpm 0644 squashfs-root/share/fish/vendor_completions.d/ghostty.fish \
 %{_datadir}/fish/vendor_completions.d/ghostty.fish
 
 %changelog
+* Sat Dec 05 2026 roworu - 1.4.0-2
+- drop DBusActivatable and single-instance from the desktop file so the menu entry launches
+
 * Sat Dec 05 2026 roworu - 1.4.0-1
 - initial package from community appimage
