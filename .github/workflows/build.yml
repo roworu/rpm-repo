@@ -1,0 +1,60 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+    paths: [packages/**, scripts/**, keys/**, personal.repo, .github/workflows/build.yml]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container: almalinux:10
+    steps:
+      - run: dnf -y install rpm-build rpmdevtools
+      - uses: actions/checkout@v4
+      - name: build all packages
+        run: for d in packages/*/; do scripts/build-package.sh "$(basename "$d")"; done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rpms
+          path: out/rpms/*.rpm
+
+  publish:
+    # signing secrets are only available here, never to pull requests
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    container: almalinux:10
+    environment: release
+    steps:
+      - run: dnf -y install rpm-sign createrepo_c gnupg2 tar gzip
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: rpms
+          path: out/rpms
+      - name: sign and build repo
+        env:
+          GPG_PRIVATE_KEY: ${{ secrets.GPG_PRIVATE_KEY }}
+        run: scripts/publish-repo.sh
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy:
+    needs: publish
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
