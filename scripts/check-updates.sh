@@ -11,13 +11,13 @@ for conf in packages/*/upstream; do
     dir=$(dirname "$conf")
     pkg=$(basename "$dir")
     spec=$dir/$pkg.spec
-    unset repo tags
+    unset repo tags version_sed
     . "$conf"
 
     if [ -n "${tags:-}" ]; then
-        latest=$(api "tags?per_page=100" | jq -r '.[].name' | grep -E "$tags" | sed 's/^v//' | sort -V | tail -1)
+        latest=$(api "tags?per_page=100" | jq -r '.[].name' | grep -E "$tags" | sed "${version_sed:-s/^v//}" | sort -V | tail -1)
     else
-        latest=$(api releases/latest | jq -r .tag_name | sed 's/^v//')
+        latest=$(api releases/latest | jq -r .tag_name | sed "${version_sed:-s/^v//}")
     fi
     current=$(awk '/^Version:/ {print $2; exit}' "$spec")
     [ "$latest" != "$current" ] || continue
@@ -28,8 +28,7 @@ for conf in packages/*/upstream; do
 
     # pin checksums of the new sources
     tmp=$(mktemp -d)
-    awk '/^Source[0-9]*:/ && $2 ~ /^https?:/ {print $2}' "$spec" \
-        | sed -e "s/%{version}/$latest/g" -e "s/%{name}/$pkg/g" | while read -r url; do
+    rpmspec -P "$spec" | awk '/^Source[0-9]*:/ && $2 ~ /^https?:/ {print $2}' | while read -r url; do
         curl -fsSL -o "$tmp/$(basename "$url")" "$url"
     done
     (cd "$tmp" && sha256sum *) > "$dir/sha256sums"
