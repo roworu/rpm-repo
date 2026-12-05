@@ -65,3 +65,11 @@ done
 export GNUPGHOME=$(mktemp -d)
 gpg --batch --quiet --import keys/RPM-GPG-KEY
 gpg --batch --verify "$repo/repodata/repomd.xml.asc" "$repo/repodata/repomd.xml"
+
+# pages rejects sites over 1 GB: warn at 80%, fail at 95% so the deploy never gets that far
+used=$(du -sb site | cut -f1)
+pct=$((used * 100 / 1073741824))
+msg="pages size: $((used / 1048576)) MB of 1024 MB ($pct%)"
+echo "$msg" | tee -a "${GITHUB_STEP_SUMMARY:-/dev/null}"
+if [ "$pct" -ge 95 ]; then echo "::error::$msg"; exit 1; fi
+if [ "$pct" -ge 80 ]; then echo "::warning::$msg"; fi
