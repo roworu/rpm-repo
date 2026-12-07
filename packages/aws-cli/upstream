@@ -1,2 +1,2 @@
 repo=aws/aws-cli
-tags=^2\.
+tags='^2\.[0-9]+\.[0-9]+$'
