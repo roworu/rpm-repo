@@ -5,13 +5,16 @@ set -euo pipefail
 root=$(cd "$(dirname "$0")/.." && pwd)
 cd "$root"
 
+# shellcheck disable=SC2154 # repo comes from the sourced upstream file
 api() { curl -fsSL ${GH_TOKEN:+-H "Authorization: Bearer $GH_TOKEN"} "https://api.github.com/repos/$repo/$1"; }
 
-for conf in packages/*/upstream; do
+update() { # <packages/name/upstream>
+    local conf=$1 dir pkg spec latest current urls url tmp
     dir=$(dirname "$conf")
     pkg=$(basename "$dir")
     spec=$dir/$pkg.spec
     unset repo tags version_sed pypi
+    # shellcheck disable=SC1090
     . "$conf"
 
     if [ -n "${pypi:-}" ]; then
@@ -21,9 +24,11 @@ for conf in packages/*/upstream; do
     else
         latest=$(api releases/latest | jq -r .tag_name | sed "${version_sed:-s/^v//}")
     fi
+    # "null" or "" would sort as newer than any real version
+    [[ $latest =~ ^[0-9] ]] || { echo "$pkg: bad upstream version '$latest'" >&2; return 1; }
     current=$(awk '/^Version:/ {print $2; exit}' "$spec")
-    [ "$latest" != "$current" ] || continue
-    [ "$(printf '%s\n%s\n' "$current" "$latest" | sort -V | tail -1)" = "$latest" ] || continue
+    [ "$latest" != "$current" ] || return 0
+    [ "$(printf '%s\n%s\n' "$current" "$latest" | sort -V | tail -1)" = "$latest" ] || return 0
 
     sed -i -e "s/^\(Version:\s*\).*/\1$latest/" -e 's/^\(Release:\s*\)[0-9]*/\11/' \
         -e "/^%changelog/a * $(date '+%a %b %d %Y') github-actions - $latest-1\n- update to $latest\n" "$spec"
@@ -41,8 +46,23 @@ for conf in packages/*/upstream; do
         for url in $urls; do
             curl -fsSL -o "$tmp/$(basename "$url")" "$url"
         done
-        (cd "$tmp" && sha256sum *) > "$dir/sha256sums"
+        (cd "$tmp" && sha256sum -- *) > "$dir/sha256sums"
         rm -rf "$tmp"
     fi
     echo "$pkg: $current -> $latest"
+}
+
+# one failing package must not block the others, so each runs in its own subshell
+failed=0
+for conf in packages/*/upstream; do
+    set +e
+    (update "$conf")
+    rc=$?
+    set -e
+    if [ "$rc" -ne 0 ]; then
+        echo "$(basename "$(dirname "$conf")"): update failed, skipped" >&2
+        git checkout -- "$(dirname "$conf")"
+        failed=1
+    fi
 done
+exit "$failed"
