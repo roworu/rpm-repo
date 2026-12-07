@@ -17,7 +17,7 @@ jobs:
     steps:
       - run: dnf -y install rpm-build rpmdevtools dnf-plugins-core
       - uses: actions/checkout@v7
-      - run: dnf -y builddep packages/*/*.spec
+      - run: dnf config-manager --set-enabled crb && dnf -y builddep packages/*/*.spec
       - name: build all packages
         run: for d in packages/*/; do scripts/build-package.sh "$(basename "$d")"; done
       - uses: actions/upload-artifact@v7
