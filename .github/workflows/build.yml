@@ -29,7 +29,8 @@ jobs:
     runs-on: ubuntu-latest
     container: almalinux:10
     steps:
-      - run: dnf -y install tar gzip
+      # zstd before restore, the save step has it (rpm-build pulls it in) and the cache version depends on it
+      - run: dnf -y install zstd
       - uses: actions/checkout@v7
       # rebuild only when the package or the build script changed
       - id: cache
