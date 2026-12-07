@@ -25,10 +25,22 @@ jobs:
           name: rpms
           path: out/rpms/*.rpm
 
+  install-test:
+    # clean system without epel, catches missing dependencies
+    needs: build
+    runs-on: ubuntu-latest
+    container: almalinux:10
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: rpms
+          path: out/rpms
+      - run: dnf -y install out/rpms/*.rpm
+
   publish:
     # signing secrets are only available here, never to pull requests
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
-    needs: build
+    needs: install-test
     runs-on: ubuntu-latest
     container: almalinux:10
     environment: release
@@ -49,6 +61,10 @@ jobs:
 
   deploy:
     needs: publish
+    # an older run must not overwrite a newer deploy
+    concurrency:
+      group: pages
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     permissions:
       pages: write
