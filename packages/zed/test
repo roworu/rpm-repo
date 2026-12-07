@@ -1,0 +1,2 @@
+# zed refuses to run as root without this
+ZED_ALLOW_ROOT=true zed --version
