@@ -4,7 +4,7 @@
 %global __strip /bin/true
 
 Name:           dotmod
-Version:        0.1.3
+Version:        0.1.7
 Release:        1%{?dist}
 Summary:        Dotfiles manager with modules, profiles and age secrets
 License:        Unspecified
@@ -29,5 +29,8 @@ install -Dpm 0755 %{SOURCE0} %{buildroot}%{_bindir}/dotmod
 %{_bindir}/dotmod
 
 %changelog
+* Mon Dec 07 2026 github-actions - 0.1.7-1
+- update to 0.1.7
+
 * Sat Dec 05 2026 roworu - 0.1.3-1
 - initial package from upstream release binary
