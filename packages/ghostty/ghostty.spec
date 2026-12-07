@@ -6,7 +6,7 @@
 
 Name:           ghostty
 Version:        1.4.0
-Release:        2%{?dist}
+Release:        3%{?dist}
 Summary:        Fast, feature-rich, GPU-accelerated terminal emulator
 License:        MIT
 URL:            https://ghostty.org
@@ -14,6 +14,7 @@ URL:            https://ghostty.org
 Source0:        https://github.com/pkgforge-dev/ghostty-appimage/releases/download/v%{version}/Ghostty-%{version}-x86_64.AppImage
 # self-contained bundle with its own glibc and gtk
 AutoReqProv:    no
+Requires:       wl-clipboard
 ExclusiveArch:  x86_64
 
 %description
@@ -64,6 +65,9 @@ install -Dpm 0644 squashfs-root/share/fish/vendor_completions.d/ghostty.fish \
 %{_datadir}/fish/vendor_completions.d/ghostty.fish
 
 %changelog
+* Mon Dec 07 2026 roworu - 1.4.0-3
+- require wl-clipboard, clipboard paste is broken on wayland without it
+
 * Sat Dec 05 2026 roworu - 1.4.0-2
 - drop DBusActivatable and single-instance from the desktop file so the menu entry launches
 
