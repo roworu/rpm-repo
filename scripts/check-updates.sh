@@ -11,10 +11,12 @@ for conf in packages/*/upstream; do
     dir=$(dirname "$conf")
     pkg=$(basename "$dir")
     spec=$dir/$pkg.spec
-    unset repo tags version_sed
+    unset repo tags version_sed pypi
     . "$conf"
 
-    if [ -n "${tags:-}" ]; then
+    if [ -n "${pypi:-}" ]; then
+        latest=$(curl -fsSL "https://pypi.org/pypi/$pypi/json" | jq -r .info.version)
+    elif [ -n "${tags:-}" ]; then
         latest=$(api "tags?per_page=100" | jq -r '.[].name' | grep -E "$tags" | sed "${version_sed:-s/^v//}" | sort -V | tail -1)
     else
         latest=$(api releases/latest | jq -r .tag_name | sed "${version_sed:-s/^v//}")
@@ -26,12 +28,21 @@ for conf in packages/*/upstream; do
     sed -i -e "s/^\(Version:\s*\).*/\1$latest/" -e 's/^\(Release:\s*\)[0-9]*/\11/' \
         -e "/^%changelog/a * $(date '+%a %b %d %Y') github-actions - $latest-1\n- update to $latest\n" "$spec"
 
+    # python apps pin their whole dependency tree with hashes, for el10 python
+    if [ -n "${pypi:-}" ]; then
+        echo "$pypi==$latest" | uv pip compile - --quiet --generate-hashes \
+            --python-version 3.12 --python-platform x86_64-manylinux_2_39 -o "$dir/requirements.txt"
+    fi
+
     # pin checksums of the new sources
-    tmp=$(mktemp -d)
-    rpmspec -P "$spec" | awk '/^Source[0-9]*:/ && $2 ~ /^https?:/ {print $2}' | while read -r url; do
-        curl -fsSL -o "$tmp/$(basename "$url")" "$url"
-    done
-    (cd "$tmp" && sha256sum *) > "$dir/sha256sums"
-    rm -rf "$tmp"
+    urls=$(rpmspec -P "$spec" | awk '/^Source[0-9]*:/ && $2 ~ /^https?:/ {print $2}')
+    if [ -n "$urls" ]; then
+        tmp=$(mktemp -d)
+        for url in $urls; do
+            curl -fsSL -o "$tmp/$(basename "$url")" "$url"
+        done
+        (cd "$tmp" && sha256sum *) > "$dir/sha256sums"
+        rm -rf "$tmp"
+    fi
     echo "$pkg: $current -> $latest"
 done
