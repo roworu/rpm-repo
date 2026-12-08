@@ -5,7 +5,7 @@
 %global __requires_exclude_from ^/opt/aws-cli/
 
 Name:           aws-cli
-Version:        2.43.3
+Version:        2.43.4
 Release:        1%{?dist}
 Summary:        Universal command line interface for Amazon Web Services
 License:        Apache-2.0
@@ -42,5 +42,8 @@ echo "complete -C aws_completer aws" > %{buildroot}%{bash_completions_dir}/aws
 %{bash_completions_dir}/aws
 
 %changelog
+* Tue Dec 08 2026 github-actions - 2.43.4-1
+- update to 2.43.4
+
 * Sat Dec 05 2026 roworu - 2.43.3-1
 - initial package from upstream installer bundle

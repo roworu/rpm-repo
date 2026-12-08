@@ -4,7 +4,7 @@
 %global __strip /bin/true
 
 Name:           opencode
-Version:        2.4.5
+Version:        2.4.6
 Release:        1%{?dist}
 Summary:        Open source AI coding agent for the terminal
 License:        MIT
@@ -28,5 +28,8 @@ install -Dpm 0755 opencode %{buildroot}%{_bindir}/opencode
 %{_bindir}/opencode
 
 %changelog
+* Tue Dec 08 2026 github-actions - 2.4.6-1
+- update to 2.4.6
+
 * Sat Dec 05 2026 roworu - 2.4.5-1
 - initial package from upstream release binary
