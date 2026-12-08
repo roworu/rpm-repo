@@ -4,7 +4,7 @@
 %global __strip /bin/true
 
 Name:           claude-code
-Version:        2.1.337
+Version:        2.1.339
 Release:        1%{?dist}
 Summary:        Agentic coding tool for the terminal
 License:        LicenseRef-Proprietary
@@ -28,5 +28,8 @@ install -Dpm 0755 claude %{buildroot}%{_bindir}/claude
 %{_bindir}/claude
 
 %changelog
+* Tue Dec 08 2026 github-actions - 2.1.339-1
+- update to 2.1.339
+
 * Sat Dec 05 2026 roworu - 2.1.337-1
 - initial package from upstream release binary
