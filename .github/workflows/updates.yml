@@ -25,4 +25,4 @@ jobs:
           branch: update-packages
           commit-message: update packages to latest upstream releases
           title: update packages to latest upstream releases
-          body: automated upstream version bump, see changed packages in the diff
+          body-file: out/updates.md
