@@ -15,17 +15,22 @@ cp out/rpms/*.rpm "$repo/"
 cp keys/RPM-GPG-KEY personal.repo personal-fedora.repo site/
 
 scripts/sign-packages.sh "$repo"/*.rpm
-createrepo_c "$repo"
 
-# fedora gets only repodata, pointing at the el10 rpms, minus packages fedora repos already have
-for f in "$repo"/*.rpm; do
-    [ -f "packages/$(rpm -qp --qf '%{name}' "$f")/no-fedora" ] || basename "$f"
-done > "$fedora/pkglist"
-createrepo_c --pkglist "$fedora/pkglist" --location-prefix ../../el10/x86_64/ -o "$fedora" "$repo"
-rm "$fedora/pkglist"
+# all rpms live in el10/x86_64, each distro's repodata lists only its packages
+lists=$(mktemp -d)
+pkglist() { # <marker file that leaves a package out>
+    for f in "$repo"/*.rpm; do
+        [ -f "packages/$(rpm -qp --qf '%{name}' "$f")/$1" ] || basename "$f"
+    done
+}
+(cd "$repo" && ls -- *.rpm) > "$lists/all"
+pkglist no-el10 > "$lists/el10"
+pkglist no-fedora > "$lists/fedora"
+createrepo_c --pkglist "$lists/el10" "$repo"
+createrepo_c --pkglist "$lists/fedora" --location-prefix ../../el10/x86_64/ -o "$fedora" "$repo"
 
 # pages has no directory listing, so generate index pages
-index() { # <output> <path to site root> <path to rpms>
+index() { # <output> <path to site root> <path to rpms> <rpm list>
     {
         cat <<HTML
 <!doctype html>
@@ -46,19 +51,25 @@ a:hover { text-decoration: underline; }
 <p>personal rpm repository for EL10 (RHEL, AlmaLinux, Rocky) and Fedora, x86_64.</p>
 <pre>sudo curl -fsSLo /etc/yum.repos.d/personal.repo https://roworu.github.io/rpm-repo/personal.repo
 sudo dnf install &lt;package&gt;</pre>
-<p>on Fedora use personal-fedora.repo instead. it skips packages that Fedora, Terra or RPM Fusion already have.</p>
+<p>on Fedora use personal-fedora.repo instead.</p>
 <p><a href="${2}personal.repo">personal.repo</a> · <a href="${2}personal-fedora.repo">personal-fedora.repo</a> · <a href="${2}RPM-GPG-KEY">RPM-GPG-KEY</a></p>
 <table>
-<tr><th>package<th>version<th>summary<th>
+<tr><th>package<th>version<th>for<th>summary<th>
 HTML
-        for f in "$repo"/*.rpm; do
-            rpm -qp --qf "<tr><td><a href=\"%{url}\">%{name}</a><td>%{version}-%{release}<td>%{summary}<td><a href=\"$3%{name}-%{version}-%{release}.%{arch}.rpm\">rpm</a>\n" "$f"
-        done
+        while read -r f; do
+            n=$(rpm -qp --qf '%{name}' "$repo/$f")
+            d=""
+            [ -f "packages/$n/no-el10" ] || d=el10
+            [ -f "packages/$n/no-fedora" ] || d="${d:+$d, }fedora"
+            rpm -qp --qf "<tr><td><a href=\"%{url}\">%{name}</a><td>%{version}-%{release}<td>$d<td>%{summary}<td><a href=\"$3$f\">rpm</a>\n" "$repo/$f"
+        done < "$4"
         echo '</table>'
     } > "$1"
 }
-index site/index.html "" el10/x86_64/
-index "$repo/index.html" ../../ ""
+index site/index.html "" el10/x86_64/ "$lists/all"
+index "$repo/index.html" ../../ "" "$lists/el10"
+index "$fedora/index.html" ../../ ../../el10/x86_64/ "$lists/fedora"
+rm -rf "$lists"
 
 export GNUPGHOME=$(mktemp -d)
 trap 'rm -rf "$GNUPGHOME"' EXIT

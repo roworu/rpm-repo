@@ -1,2 +1,0 @@
-repo=CachyOS/proton-cachyos
-version_sed='s/^cachyos-//; s/-slr$//; s/-\([0-9]\{8\}\)$/.\1/'

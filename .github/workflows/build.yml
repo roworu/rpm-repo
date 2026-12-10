@@ -17,17 +17,23 @@ jobs:
       packages: ${{ steps.ls.outputs.packages }}
     steps:
       - uses: actions/checkout@v7
+      # packages marked no-el10 build on fedora, the rest on el10
       - id: ls
-        run: echo "packages=$(ls packages | jq -Rnc '[inputs]')" >> "$GITHUB_OUTPUT"
+        run: |
+          for p in $(ls packages); do
+            image=almalinux:10
+            [ -f "packages/$p/no-el10" ] && image=registry.fedoraproject.org/fedora:latest
+            jq -nc --arg p "$p" --arg i "$image" '{package: $p, image: $i}'
+          done | jq -sc . | sed 's/^/packages=/' >> "$GITHUB_OUTPUT"
 
   build:
     needs: list
     strategy:
       fail-fast: false
       matrix:
-        package: ${{ fromJSON(needs.list.outputs.packages) }}
+        include: ${{ fromJSON(needs.list.outputs.packages) }}
     runs-on: ubuntu-latest
-    container: almalinux:10
+    container: ${{ matrix.image }}
     steps:
       # zstd before restore, the save step has it (rpm-build pulls it in) and the cache version depends on it
       - run: dnf -y install zstd
@@ -40,8 +46,8 @@ jobs:
           key: rpm-v1-${{ matrix.package }}-${{ hashFiles(format('packages/{0}/**', matrix.package), format('!packages/{0}/test', matrix.package), 'scripts/build-package.sh') }}
       - if: steps.cache.outputs.cache-hit != 'true'
         run: |
-          dnf -y install rpm-build rpmdevtools dnf-plugins-core
-          dnf config-manager --set-enabled crb
+          dnf -y install rpm-build rpmdevtools 'dnf-command(builddep)'
+          [ -f /etc/fedora-release ] || { dnf -y install dnf-plugins-core && dnf config-manager --set-enabled crb; }
           dnf -y builddep packages/${{ matrix.package }}/${{ matrix.package }}.spec
           scripts/build-package.sh ${{ matrix.package }}
       - uses: actions/upload-artifact@v7
@@ -51,7 +57,7 @@ jobs:
           if-no-files-found: error
 
   install-test:
-    # clean systems without epel, catch missing dependencies
+    # clean systems without epel or terra, catch missing dependencies
     needs: build
     strategy:
       fail-fast: false
@@ -66,21 +72,18 @@ jobs:
           pattern: rpms-*
           merge-multiple: true
           path: out/rpms
-      # fedora skips packages marked no-fedora, like its published repo
-      - name: install rpms
+      # one package at a time, so conflicting packages (ghostty, ghostty-master) can swap
+      - name: install and test each package of this distro
         run: |
-          for f in out/rpms/*.rpm; do
-            [ -f /etc/fedora-release ] && [ -f "packages/$(rpm -qp --qf '%{name}' "$f")/no-fedora" ] && continue
-            echo "$f"
-          done | xargs dnf -y install
-      - name: run each package's test command
-        run: |
+          skip=no-el10
+          [ -f /etc/fedora-release ] && skip=no-fedora
           failed=0
           for d in packages/*/; do
-            [ -f /etc/fedora-release ] && [ -f "$d/no-fedora" ] && continue
-            echo "== $(basename "$d")"
+            p=$(basename "$d")
+            [ -f "$d/$skip" ] && continue
+            echo "== $p"
             [ -f "$d/test" ] || { echo "missing $d/test"; failed=1; continue; }
-            timeout 60 bash -e "$d/test" || failed=1
+            dnf -y install --allowerasing out/rpms/"$p"-[0-9]*.rpm && timeout 60 bash -e "$d/test" || failed=1
           done
           exit "$failed"
 

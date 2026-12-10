@@ -16,17 +16,39 @@ mkdir -p "$root/out"
 # shellcheck disable=SC2154 # repo comes from the sourced upstream file
 api() { curl -fsSL ${GH_TOKEN:+-H "Authorization: Bearer $GH_TOKEN"} "https://api.github.com/repos/$repo/$1"; }
 
+fetch_sources() { # <spec> <dir>, downloads missing sources, prints their sha256sums
+    local url names=()
+    for url in $(rpmspec -P "$1" | awk '/^Source[0-9]*:/ && $2 ~ /^https?:/ {print $2}'); do
+        names+=("$(basename "$url")")
+        [ -f "$2/${names[-1]}" ] || curl -fsSL -o "$2/${names[-1]}" "$url"
+    done
+    [ ${#names[@]} -eq 0 ] || (cd "$2" && sha256sum -- "${names[@]}")
+}
+
 update() { # <packages/name/upstream>
-    local conf=$1 dir pkg spec latest current urls url tmp notes entry rel t
+    local conf=$1 dir pkg spec latest current tmp notes entry rel t sha old zig
     dir=$(dirname "$conf")
     pkg=$(basename "$dir")
     spec=$dir/$pkg.spec
-    unset repo tags version_sed pypi
+    unset repo tags version_sed pypi branch
     # shellcheck disable=SC1090
     . "$conf"
 
     notes=""
-    if [ -n "${pypi:-}" ]; then
+    if [ -n "${branch:-}" ]; then
+        # snapshot of the latest commit, version <next release>~dev^<date>git<commit>
+        rel=$(api "commits/$branch")
+        sha=$(echo "$rel" | jq -r .sha)
+        old=$(awk '/^%global commit / {print $3; exit}' "$spec")
+        [ "$sha" != "$old" ] || return 0
+        current=$(rpmspec -q --srpm --qf '%{version}' "$spec")
+        sed -i -e "s/^\(%global commit \).*/\1$sha/" \
+            -e "s/^\(%global commit_date \).*/\1$(echo "$rel" | jq -r .commit.committer.date | cut -c1-10 | tr -d -)/" \
+            -e "s/^\(%global base_version \).*/\1$(api "contents/build.zig.zon?ref=$sha" | jq -r .content | base64 -d |
+                sed -n 's/^ *\.version = "\([0-9.]*\).*/\1/p')/" "$spec"
+        latest=$(rpmspec -q --srpm --qf '%{version}' "$spec")
+        notes=$(api "compare/$old...$sha" | jq -r '.commits[].commit.message | split("\n")[0]' | tail -30 | sed 's/^/- /')
+    elif [ -n "${pypi:-}" ]; then
         latest=$(curl -fsSL "https://pypi.org/pypi/$pypi/json" | jq -r .info.version)
     elif [ -n "${tags:-}" ]; then
         latest=$(api "tags?per_page=100" | jq -r '.[].name' | grep -E "$tags" | sed "${version_sed:-s/^v//}" | sort -V | tail -1)
@@ -43,9 +65,12 @@ update() { # <packages/name/upstream>
     fi
     # "null" or "" would sort as newer than any real version
     [[ $latest =~ ^[0-9] ]] || { echo "$pkg: bad upstream version '$latest'" >&2; return 1; }
-    current=$(awk '/^Version:/ {print $2; exit}' "$spec")
-    [ "$latest" != "$current" ] || return 0
-    [ "$(printf '%s\n%s\n' "$current" "$latest" | sort -V | tail -1)" = "$latest" ] || return 0
+    if [ -z "${branch:-}" ]; then
+        current=$(awk '/^Version:/ {print $2; exit}' "$spec")
+        [ "$latest" != "$current" ] || return 0
+        [ "$(printf '%s\n%s\n' "$current" "$latest" | sort -V | tail -1)" = "$latest" ] || return 0
+        sed -i "s/^\(Version:\s*\).*/\1$latest/" "$spec"
+    fi
 
     entry=$(mktemp)
     {
@@ -54,8 +79,7 @@ update() { # <packages/name/upstream>
         # upstream release notes, indented into the entry
         if [ -n "$notes" ]; then printf '%s\n' "$notes" | sed '/^$/! s/^/  /'; fi
     } > "$entry"
-    sed -i -e "s/^\(Version:\s*\).*/\1$latest/" -e 's/^\(Release:\s*\)[0-9]*/\11/' \
-        -e "/^%changelog/r $entry" "$spec"
+    sed -i -e 's/^\(Release:\s*\)[0-9]*/\11/' -e "/^%changelog/r $entry" "$spec"
     rm -f "$entry"
 
     # python apps pin their whole dependency tree with hashes, for python 3.12 (el10 python3, fedora python3.12)
@@ -65,16 +89,19 @@ update() { # <packages/name/upstream>
     fi
 
     # pin checksums of the new sources
-    urls=$(rpmspec -P "$spec" | awk '/^Source[0-9]*:/ && $2 ~ /^https?:/ {print $2}')
-    if [ -n "$urls" ]; then
-        tmp=$(mktemp -d)
-        for url in $urls; do
-            curl -fsSL -o "$tmp/$(basename "$url")" "$url"
-        done
-        (cd "$tmp" && sha256sum -- *) > "$dir/sha256sums"
-        rm -rf "$tmp"
+    tmp=$(mktemp -d)
+    fetch_sources "$spec" "$tmp" > "$dir/sha256sums"
+    # zig builds need the zig release that build.zig.zon in Source0 asks for
+    if grep -q '^%global zig_version ' "$spec"; then
+        zig=$(tar -xzOf "$tmp/$(head -1 "$dir/sha256sums" | awk '{print $2}')" --wildcards --no-wildcards-match-slash '*/build.zig.zon' |
+            sed -n 's/.*minimum_zig_version = "\([^"]*\)".*/\1/p')
+        sed -i "s/^\(%global zig_version \).*/\1$zig/" "$spec"
+        fetch_sources "$spec" "$tmp" > "$dir/sha256sums"
     fi
-    if [ -n "${pypi:-}" ]; then
+    rm -rf "$tmp"
+    if [ -n "${branch:-}" ]; then
+        link="https://github.com/$repo/compare/$old...$sha"
+    elif [ -n "${pypi:-}" ]; then
         link="https://pypi.org/project/$pypi/"
     else
         link="https://github.com/$repo/releases"
