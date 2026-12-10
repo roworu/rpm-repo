@@ -7,7 +7,10 @@ cd "$root"
 
 # markdown summary of this run, used as the update PR body
 summary=$root/out/updates.md
+# upstream changelogs, appended below the table at the end
+changelogs=$root/out/changelogs.md
 mkdir -p "$root/out"
+: > "$changelogs"
 {
     echo "| package | from | to |"
     echo "| --- | --- | --- |"
@@ -107,6 +110,7 @@ update() { # <packages/name/upstream>
         link="https://github.com/$repo/releases"
     fi
     echo "| [$pkg]($link) | $current | $latest |" >> "$summary"
+    printf '\n<details><summary>%s %s -> %s</summary>\n\n%s\n\n</details>\n' "$pkg" "$current" "$latest" "${notes:-no release notes}" >> "$changelogs"
     echo "$pkg: $current -> $latest"
 }
 
@@ -131,4 +135,5 @@ if [ ${#failed_pkgs[@]} -gt 0 ]; then
         echo "- $p" >> "$summary"
     done
 fi
+if [ -s "$changelogs" ]; then printf '\n## Changelogs\n' >> "$summary" && cat "$changelogs" >> "$summary"; fi
 exit "$failed"

@@ -25,4 +25,4 @@ jobs:
           branch: update-packages
           commit-message: update packages to latest upstream releases
           title: update packages to latest upstream releases
-          body-file: out/updates.md
+          body-path: out/updates.md
