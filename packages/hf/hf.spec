@@ -7,8 +7,8 @@
 %global __requires_exclude_from ^/opt/hf/
 
 Name:           hf
-Version:        2.6.0
-Release:        2%{?dist}
+Version:        2.7.0
+Release:        1%{?dist}
 Summary:        Hugging Face Hub command line tool
 License:        Apache-2.0
 URL:            https://huggingface.co/docs/huggingface_hub/guides/cli
@@ -41,6 +41,8 @@ ln -s /opt/hf/bin/hf %{buildroot}%{_bindir}/hf
 %{_bindir}/hf
 
 %changelog
+* Thu Dec 10 2026 github-actions - 2.7.0-1
+- update to 2.7.0
 * Thu Dec 10 2026 roworu - 2.6.0-2
 - use python3.12 so it also runs on fedora
 
