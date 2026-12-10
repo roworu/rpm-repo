@@ -3,7 +3,7 @@
 %global __brp_python_bytecompile %{nil}
 # latest commit on main, kept current by scripts/check-updates.sh
 %global commit 2f1c682bc2443198540ddf5eca5e863b65489fb5
-%global shortcommit %(c=%{commit}; echo ${c:0:7})
+%global shortcommit %(echo %{commit} | cut -c1-7)
 %global commit_date 20261210
 %global base_version 1.4.1
 # from minimum_zig_version in build.zig.zon, kept current by scripts/check-updates.sh
