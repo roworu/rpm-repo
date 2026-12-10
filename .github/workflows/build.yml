@@ -3,7 +3,7 @@ name: build
 on:
   push:
     branches: [main]
-    paths: [packages/**, scripts/**, keys/**, personal.repo, personal-fedora.repo, .github/workflows/build.yml]
+    paths: [packages/**, scripts/**, keys/**, personal-fedora.repo, .github/workflows/build.yml]
   pull_request:
   workflow_dispatch:
 
@@ -17,23 +17,17 @@ jobs:
       packages: ${{ steps.ls.outputs.packages }}
     steps:
       - uses: actions/checkout@v7
-      # packages marked no-el10 build on fedora, the rest on el10
       - id: ls
-        run: |
-          for p in $(ls packages); do
-            image=almalinux:10
-            [ -f "packages/$p/no-el10" ] && image=registry.fedoraproject.org/fedora:latest
-            jq -nc --arg p "$p" --arg i "$image" '{package: $p, image: $i}'
-          done | jq -sc . | sed 's/^/packages=/' >> "$GITHUB_OUTPUT"
+        run: ls packages | jq -Rsc 'split("\n") - [""]' | sed 's/^/packages=/' >> "$GITHUB_OUTPUT"
 
   build:
     needs: list
     strategy:
       fail-fast: false
       matrix:
-        include: ${{ fromJSON(needs.list.outputs.packages) }}
+        package: ${{ fromJSON(needs.list.outputs.packages) }}
     runs-on: ubuntu-latest
-    container: ${{ matrix.image }}
+    container: registry.fedoraproject.org/fedora:latest
     steps:
       # zstd before restore, the save step has it (rpm-build pulls it in) and the cache version depends on it
       - run: dnf -y install zstd
@@ -47,7 +41,6 @@ jobs:
       - if: steps.cache.outputs.cache-hit != 'true'
         run: |
           dnf -y install rpm-build rpmdevtools 'dnf-command(builddep)'
-          [ -f /etc/fedora-release ] || { dnf -y install dnf-plugins-core && dnf config-manager --set-enabled crb; }
           dnf -y builddep packages/${{ matrix.package }}/${{ matrix.package }}.spec
           scripts/build-package.sh ${{ matrix.package }}
       - uses: actions/upload-artifact@v7
@@ -57,14 +50,10 @@ jobs:
           if-no-files-found: error
 
   install-test:
-    # clean systems without epel or terra, catch missing dependencies
+    # clean system without terra or rpm fusion, catch missing dependencies
     needs: build
-    strategy:
-      fail-fast: false
-      matrix:
-        image: [almalinux:10, registry.fedoraproject.org/fedora:latest]
     runs-on: ubuntu-latest
-    container: ${{ matrix.image }}
+    container: registry.fedoraproject.org/fedora:latest
     steps:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v8
@@ -73,14 +62,11 @@ jobs:
           merge-multiple: true
           path: out/rpms
       # one package at a time, so conflicting packages (ghostty, ghostty-master) can swap
-      - name: install and test each package of this distro
+      - name: install and test each package
         run: |
-          skip=no-el10
-          [ -f /etc/fedora-release ] && skip=no-fedora
           failed=0
           for d in packages/*/; do
             p=$(basename "$d")
-            [ -f "$d/$skip" ] && continue
             echo "== $p"
             [ -f "$d/test" ] || { echo "missing $d/test"; failed=1; continue; }
             dnf -y install --allowerasing out/rpms/"$p"-[0-9]*.rpm && timeout 60 bash -e "$d/test" || failed=1
@@ -92,7 +78,7 @@ jobs:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     needs: install-test
     runs-on: ubuntu-latest
-    container: almalinux:10
+    container: registry.fedoraproject.org/fedora:latest
     environment: release
     steps:
       - run: dnf -y install rpm-sign createrepo_c gnupg2 tar gzip
