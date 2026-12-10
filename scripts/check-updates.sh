@@ -30,7 +30,7 @@ update() { # <packages/name/upstream>
     dir=$(dirname "$conf")
     pkg=$(basename "$dir")
     spec=$dir/$pkg.spec
-    unset repo tags version_sed branch
+    unset repo tags version_sed pypi branch
     # shellcheck disable=SC1090
     . "$conf"
 
@@ -48,6 +48,8 @@ update() { # <packages/name/upstream>
                 sed -n 's/^ *\.version = "\([0-9.]*\).*/\1/p')/" "$spec"
         latest=$(rpmspec -q --srpm --qf '%{version}' "$spec")
         notes=$(api "compare/$old...$sha" | jq -r '.commits[].commit.message | split("\n")[0]' | tail -30 | sed 's/^/- /')
+    elif [ -n "${pypi:-}" ]; then
+        latest=$(curl -fsSL "https://pypi.org/pypi/$pypi/json" | jq -r .info.version)
     elif [ -n "${tags:-}" ]; then
         latest=$(api "tags?per_page=100" | jq -r '.[].name' | grep -E "$tags" | sed "${version_sed:-s/^v//}" | sort -V | tail -1)
         # release notes of the release whose tag maps to the new version, if any
@@ -80,6 +82,12 @@ update() { # <packages/name/upstream>
     sed -i -e 's/^\(Release:\s*\)[0-9]*/\11/' -e "/^%changelog/r $entry" "$spec"
     rm -f "$entry"
 
+    # python apps pin their whole dependency tree with hashes, for python 3.12
+    if [ -n "${pypi:-}" ]; then
+        echo "$pypi==$latest" | uv pip compile - --quiet --generate-hashes \
+            --python-version 3.12 --python-platform x86_64-manylinux_2_39 -o "$dir/requirements.txt"
+    fi
+
     # pin checksums of the new sources
     tmp=$(mktemp -d)
     fetch_sources "$spec" "$tmp" > "$dir/sha256sums"
@@ -93,6 +101,8 @@ update() { # <packages/name/upstream>
     rm -rf "$tmp"
     if [ -n "${branch:-}" ]; then
         link="https://github.com/$repo/compare/$old...$sha"
+    elif [ -n "${pypi:-}" ]; then
+        link="https://pypi.org/project/$pypi/"
     else
         link="https://github.com/$repo/releases"
     fi
