@@ -4,7 +4,7 @@
 %global __strip /bin/true
 
 Name:           dotmod
-Version:        0.1.8
+Version:        0.1.9
 Release:        1%{?dist}
 Summary:        Dotfiles manager with modules, profiles and age secrets
 License:        Unspecified
@@ -29,6 +29,15 @@ install -Dpm 0755 %{SOURCE0} %{buildroot}%{_bindir}/dotmod
 %{_bindir}/dotmod
 
 %changelog
+* Thu Dec 10 2026 github-actions - 0.1.9-1
+- update to 0.1.9
+
+  - `doctor` says why the bwrap sandbox is unavailable (e.g. bwrap missing or older than 0.11.0)
+  - the `apply` prompt defaults to yes: `[Y/n]`, Enter applies
+  - `apply`, `remove` and `hook` take a lock, so a second run waits instead of breaking the state
+  - `sys.exit(0)` in a live or traced hook counts as success, not as a failure
+  - `apply` warns when two modules' hooks change the same file
+  - a hook can't write into the dotfiles repo, e.g. through a linked `~/.gitconfig`: the write is blocked and the hook fails
 * Tue Dec 08 2026 github-actions - 0.1.8-1
 - update to 0.1.8
 

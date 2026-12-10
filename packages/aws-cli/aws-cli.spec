@@ -5,7 +5,7 @@
 %global __requires_exclude_from ^/opt/aws-cli/
 
 Name:           aws-cli
-Version:        2.43.5
+Version:        2.43.7
 Release:        1%{?dist}
 Summary:        Universal command line interface for Amazon Web Services
 License:        Apache-2.0
@@ -42,6 +42,8 @@ echo "complete -C aws_completer aws" > %{buildroot}%{bash_completions_dir}/aws
 %{bash_completions_dir}/aws
 
 %changelog
+* Thu Dec 10 2026 github-actions - 2.43.7-1
+- update to 2.43.7
 * Tue Dec 08 2026 github-actions - 2.43.5-1
 - update to 2.43.5
 * Tue Dec 08 2026 github-actions - 2.43.4-1

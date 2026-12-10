@@ -2,7 +2,7 @@
 %global _build_id_links none
 %global __brp_python_bytecompile %{nil}
 # latest commit on main, kept current by scripts/check-updates.sh
-%global commit 2f1c682bc2443198540ddf5eca5e863b65489fb5
+%global commit 90c60853de95b1131cb560f443e429b22950bf1f
 %global shortcommit %(echo %{commit} | cut -c1-7)
 %global commit_date 20261210
 %global base_version 1.4.1
@@ -64,5 +64,19 @@ rm %{buildroot}%{_datadir}/terminfo/g/ghostty
 %{_datadir}/zsh/site-functions/_ghostty
 
 %changelog
+* Thu Dec 10 2026 github-actions - 1.4.1~dev^20261210git90c6085-1
+- update to 1.4.1~dev^20261210git90c6085
+  - terminal: clear every row of a wrapped line for redraw=last
+  - terminal: test a prompt ending a soft wrap without redraw
+  - terminal: only unwrap above a prompt on 133;A
+  - Update VOUCHED list (#15577)
+  - libghostty-vt: Fix CMake module for when static library is not present
+  - libghostty-vt: Fix CMake module for when static library is not present (#15579)
+  - input: fixes for win32 key records on non-US layouts
+  - input: add optional key event field for Win32 event metadata
+  - terminal: fix crash when cloneRow is used without managed mem space
+  - libghostty-vt v1.1.0
+  - fix typos in libghostty-vt 1.1 release notes
+  - prep for libghostty dev branch
 * Thu Dec 10 2026 roworu - 1.4.1~dev^20261210git2f1c682-1
 - initial package
