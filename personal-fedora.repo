@@ -1,0 +1,7 @@
+[personal-fedora]
+name=roworu Fedora Repository
+baseurl=https://roworu.github.io/rpm-repo/fedora/x86_64/
+enabled=1
+gpgcheck=1
+repo_gpgcheck=1
+gpgkey=https://roworu.github.io/rpm-repo/RPM-GPG-KEY

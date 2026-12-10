@@ -3,7 +3,7 @@ name: build
 on:
   push:
     branches: [main]
-    paths: [packages/**, scripts/**, keys/**, personal.repo, .github/workflows/build.yml]
+    paths: [packages/**, scripts/**, keys/**, personal.repo, personal-fedora.repo, .github/workflows/build.yml]
   pull_request:
   workflow_dispatch:
 
@@ -51,10 +51,14 @@ jobs:
           if-no-files-found: error
 
   install-test:
-    # clean system without epel, catches missing dependencies
+    # clean systems without epel, catch missing dependencies
     needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        image: [almalinux:10, registry.fedoraproject.org/fedora:latest]
     runs-on: ubuntu-latest
-    container: almalinux:10
+    container: ${{ matrix.image }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v8
@@ -62,11 +66,18 @@ jobs:
           pattern: rpms-*
           merge-multiple: true
           path: out/rpms
-      - run: dnf -y install out/rpms/*.rpm
+      # fedora skips packages marked no-fedora, like its published repo
+      - name: install rpms
+        run: |
+          for f in out/rpms/*.rpm; do
+            [ -f /etc/fedora-release ] && [ -f "packages/$(rpm -qp --qf '%{name}' "$f")/no-fedora" ] && continue
+            echo "$f"
+          done | xargs dnf -y install
       - name: run each package's test command
         run: |
           failed=0
           for d in packages/*/; do
+            [ -f /etc/fedora-release ] && [ -f "$d/no-fedora" ] && continue
             echo "== $(basename "$d")"
             [ -f "$d/test" ] || { echo "missing $d/test"; failed=1; continue; }
             timeout 60 bash -e "$d/test" || failed=1

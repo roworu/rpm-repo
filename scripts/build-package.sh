@@ -15,7 +15,7 @@ if [ -f "$dir/sha256sums" ]; then
     (cd "$top/SOURCES" && sha256sum -c "$dir/sha256sums")
 fi
 # local sources (e.g. lockfiles) live next to the spec
-find "$dir" -maxdepth 1 -type f ! -name "$pkg.spec" ! -name sha256sums ! -name upstream ! -name test \
+find "$dir" -maxdepth 1 -type f ! -name "$pkg.spec" ! -name sha256sums ! -name upstream ! -name test ! -name no-fedora \
     -exec cp -n {} "$top/SOURCES/" \;
 
 rpmbuild --define "_topdir $top" --define "_binary_payload w9T0.xzdio" -bb "$dir/$pkg.spec"

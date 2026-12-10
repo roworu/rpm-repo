@@ -1,5 +1,5 @@
 [personal]
-name=roworu EL10 Repository
+name=roworu Repository
 baseurl=https://roworu.github.io/rpm-repo/el10/x86_64/
 enabled=1
 gpgcheck=1

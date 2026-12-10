@@ -8,13 +8,21 @@ cd "$root"
 : "${GPG_PRIVATE_KEY:?}"
 
 repo=site/el10/x86_64
+fedora=site/fedora/x86_64
 rm -rf site
-mkdir -p "$repo"
+mkdir -p "$repo" "$fedora"
 cp out/rpms/*.rpm "$repo/"
-cp keys/RPM-GPG-KEY personal.repo site/
+cp keys/RPM-GPG-KEY personal.repo personal-fedora.repo site/
 
 scripts/sign-packages.sh "$repo"/*.rpm
 createrepo_c "$repo"
+
+# fedora gets only repodata, pointing at the el10 rpms, minus packages fedora repos already have
+for f in "$repo"/*.rpm; do
+    [ -f "packages/$(rpm -qp --qf '%{name}' "$f")/no-fedora" ] || basename "$f"
+done > "$fedora/pkglist"
+createrepo_c --pkglist "$fedora/pkglist" --location-prefix ../../el10/x86_64/ -o "$fedora" "$repo"
+rm "$fedora/pkglist"
 
 # pages has no directory listing, so generate index pages
 index() { # <output> <path to site root> <path to rpms>
@@ -35,10 +43,11 @@ a { color: #2f81f7; text-decoration: none; }
 a:hover { text-decoration: underline; }
 </style>
 <h1>rpm-repo</h1>
-<p>personal rpm repository for EL10 (RHEL, AlmaLinux, Rocky), x86_64.</p>
+<p>personal rpm repository for EL10 (RHEL, AlmaLinux, Rocky) and Fedora, x86_64.</p>
 <pre>sudo curl -fsSLo /etc/yum.repos.d/personal.repo https://roworu.github.io/rpm-repo/personal.repo
 sudo dnf install &lt;package&gt;</pre>
-<p><a href="${2}personal.repo">personal.repo</a> · <a href="${2}RPM-GPG-KEY">RPM-GPG-KEY</a></p>
+<p>on Fedora use personal-fedora.repo instead. it skips packages that Fedora, Terra or RPM Fusion already have.</p>
+<p><a href="${2}personal.repo">personal.repo</a> · <a href="${2}personal-fedora.repo">personal-fedora.repo</a> · <a href="${2}RPM-GPG-KEY">RPM-GPG-KEY</a></p>
 <table>
 <tr><th>package<th>version<th>summary<th>
 HTML
@@ -54,7 +63,9 @@ index "$repo/index.html" ../../ ""
 export GNUPGHOME=$(mktemp -d)
 trap 'rm -rf "$GNUPGHOME"' EXIT
 gpg --batch --quiet --import <<<"$GPG_PRIVATE_KEY"
-gpg --batch --armor --detach-sign "$repo/repodata/repomd.xml"
+for r in "$repo" "$fedora"; do
+    gpg --batch --armor --detach-sign "$r/repodata/repomd.xml"
+done
 
 # verify with only the published public key
 rpmdb=$(mktemp -d)
@@ -64,7 +75,9 @@ for f in "$repo"/*.rpm; do
 done
 export GNUPGHOME=$(mktemp -d)
 gpg --batch --quiet --import keys/RPM-GPG-KEY
-gpg --batch --verify "$repo/repodata/repomd.xml.asc" "$repo/repodata/repomd.xml"
+for r in "$repo" "$fedora"; do
+    gpg --batch --verify "$r/repodata/repomd.xml.asc" "$r/repodata/repomd.xml"
+done
 
 # pages rejects sites over 1 GB: warn at 80%, fail at 95% so the deploy never gets that far
 used=$(du -sb site | cut -f1)

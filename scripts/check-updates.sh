@@ -58,7 +58,7 @@ update() { # <packages/name/upstream>
         -e "/^%changelog/r $entry" "$spec"
     rm -f "$entry"
 
-    # python apps pin their whole dependency tree with hashes, for el10 python
+    # python apps pin their whole dependency tree with hashes, for python 3.12 (el10 python3, fedora python3.12)
     if [ -n "${pypi:-}" ]; then
         echo "$pypi==$latest" | uv pip compile - --quiet --generate-hashes \
             --python-version 3.12 --python-platform x86_64-manylinux_2_39 -o "$dir/requirements.txt"
