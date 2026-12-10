@@ -1,5 +1,5 @@
-[personal-fedora]
-name=roworu Fedora Repository
+[roworu]
+name=roworu
 baseurl=https://roworu.github.io/rpm-repo/fedora/x86_64/
 enabled=1
 gpgcheck=1

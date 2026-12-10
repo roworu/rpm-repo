@@ -11,7 +11,7 @@ repo=site/fedora/x86_64
 rm -rf site
 mkdir -p "$repo"
 cp out/rpms/*.rpm "$repo/"
-cp keys/RPM-GPG-KEY personal-fedora.repo site/
+cp keys/RPM-GPG-KEY roworu.repo site/
 
 scripts/sign-packages.sh "$repo"/*.rpm
 createrepo_c "$repo"
@@ -36,9 +36,9 @@ a:hover { text-decoration: underline; }
 </style>
 <h1>rpm-repo</h1>
 <p>personal rpm repository for Fedora, x86_64.</p>
-<pre>sudo curl -fsSLo /etc/yum.repos.d/personal-fedora.repo https://roworu.github.io/rpm-repo/personal-fedora.repo
+<pre>sudo curl -fsSLo /etc/yum.repos.d/roworu.repo https://roworu.github.io/rpm-repo/roworu.repo
 sudo dnf install &lt;package&gt;</pre>
-<p><a href="${2}personal-fedora.repo">personal-fedora.repo</a> · <a href="${2}RPM-GPG-KEY">RPM-GPG-KEY</a></p>
+<p><a href="${2}roworu.repo">roworu.repo</a> · <a href="${2}RPM-GPG-KEY">RPM-GPG-KEY</a></p>
 <table>
 <tr><th>package<th>version<th>summary<th>
 HTML
