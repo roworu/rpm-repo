@@ -37,7 +37,7 @@ jobs:
         uses: actions/cache@v6
         with:
           path: out/rpms
-          key: rpm-v1-${{ matrix.package }}-${{ hashFiles(format('packages/{0}/**', matrix.package), format('!packages/{0}/test', matrix.package), 'scripts/build-package.sh') }}
+          key: rpm-v2-${{ matrix.package }}-${{ hashFiles(format('packages/{0}/**', matrix.package), format('!packages/{0}/test', matrix.package), 'scripts/build-package.sh') }}
       - if: steps.cache.outputs.cache-hit != 'true'
         run: |
           dnf -y install rpm-build rpmdevtools 'dnf-command(builddep)'
@@ -112,3 +112,6 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v5
+        with:
+          # the site is about 750 MB, the 10 min default timed out once
+          timeout: 1800000
