@@ -102,6 +102,8 @@ update() { # <packages/name/upstream>
         fetch_sources "$spec" "$tmp" > "$dir/sha256sums"
     fi
     rm -rf "$tmp"
+    # no remote sources (e.g. hf): an empty sha256sums fails sha256sum -c
+    [ -s "$dir/sha256sums" ] || rm -f "$dir/sha256sums"
     if [ -n "${branch:-}" ]; then
         link="https://github.com/$repo/compare/$old...$sha"
     elif [ -n "${pypi:-}" ]; then
