@@ -28,6 +28,27 @@ fetch_sources() { # <spec> <dir>, downloads missing sources, prints their sha256
     [ ${#names[@]} -eq 0 ] || (cd "$2" && sha256sum -- "${names[@]}")
 }
 
+append_fenced_notes() {
+    local text=$1 fence
+    fence=$(printf '%s\n' "$text" | awk '
+        {
+            run = 0
+            for (i = 1; i <= length($0); i++) {
+                if (substr($0, i, 1) == "`") run++
+                else {
+                    if (run > max) max = run
+                    run = 0
+                }
+            }
+            if (run > max) max = run
+        }
+        END {
+            count = max > 2 ? max + 1 : 3
+            for (i = 0; i < count; i++) printf "`"
+        }')
+    printf '%s\n%s\n%s\n' "$fence" "$text" "$fence" >> "$changelogs"
+}
+
 update() { # <packages/name/upstream>
     local conf=$1 dir pkg spec latest current tmp notes entry rel t sha old zig
     dir=$(dirname "$conf")
@@ -112,7 +133,13 @@ update() { # <packages/name/upstream>
         link="https://github.com/$repo/releases"
     fi
     echo "| [$pkg]($link) | $current | $latest |" >> "$summary"
-    printf '\n<details><summary>%s %s -> %s</summary>\n\n%s\n\n</details>\n' "$pkg" "$current" "$latest" "${notes:-no release notes}" >> "$changelogs"
+    printf '\n<details><summary>%s %s -> %s</summary>\n\n' "$pkg" "$current" "$latest" >> "$changelogs"
+    if [ -n "$notes" ]; then
+        append_fenced_notes "$notes"
+    else
+        printf 'no release notes\n' >> "$changelogs"
+    fi
+    printf '\n</details>\n' >> "$changelogs"
     echo "$pkg: $current -> $latest"
 }
 
