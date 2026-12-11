@@ -6,7 +6,7 @@
 
 Name:           zed
 Version:        1.32.0
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        High-performance, multiplayer code editor
 License:        GPL-3.0-or-later AND AGPL-3.0-or-later AND Apache-2.0
 URL:            https://zed.dev
@@ -26,7 +26,13 @@ upstream release tarball, including its bundled libraries.
 install -d %{buildroot}/opt/zed
 cp -a bin lib libexec licenses.md %{buildroot}/opt/zed/
 install -d %{buildroot}%{_bindir}
-ln -s /opt/zed/bin/zed %{buildroot}%{_bindir}/zed
+# the upstream binary updates itself unless this is set at run time
+cat > %{buildroot}%{_bindir}/zed <<'EOF'
+#!/bin/sh
+export ZED_UPDATE_EXPLANATION="installed from repo, update with dnf."
+exec /opt/zed/bin/zed "$@"
+EOF
+chmod 0755 %{buildroot}%{_bindir}/zed
 install -Dpm 0644 share/applications/dev.zed.Zed.desktop \
     %{buildroot}%{_datadir}/applications/dev.zed.Zed.desktop
 cp -a share/icons %{buildroot}%{_datadir}/
@@ -38,6 +44,8 @@ cp -a share/icons %{buildroot}%{_datadir}/
 %{_datadir}/icons/hicolor/*/apps/zed.png
 
 %changelog
+* Fri Dec 11 2026 roworu - 1.32.0-2
+- disable the built-in updater with a ZED_UPDATE_EXPLANATION wrapper
 * Thu Dec 10 2026 github-actions - 1.32.0-1
 - update to 1.32.0
   This week's release includes a quick way to compare new themes with your current one as you browse the theme picker, a way to switch between staged and unstaged changes in a single-file Git diff, and performance improvements across the app, from more responsive editing and rendering to lower memory use in large projects.
