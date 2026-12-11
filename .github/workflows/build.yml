@@ -112,6 +112,3 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v5
-        with:
-          # the site is about 750 MB, the 10 min default timed out once
-          timeout: 1800000
