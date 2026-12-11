@@ -6,16 +6,25 @@
 
 Name:           zed
 Version:        1.32.0
-Release:        2%{?dist}
+Release:        3%{?dist}
 Summary:        High-performance, multiplayer code editor
 License:        GPL-3.0-or-later AND AGPL-3.0-or-later AND Apache-2.0
 URL:            https://zed.dev
 Source0:        https://github.com/zed-industries/zed/releases/download/v%{version}/zed-linux-x86_64.tar.gz
 ExclusiveArch:  x86_64
+Requires:       zed-cli = %{version}-%{release}
 
 %description
 Zed is a high-performance, multiplayer code editor. This package repackages the
 upstream release tarball, including its bundled libraries.
+
+# split like terra, so its zed-cli can't be pulled in next to ours and clash on files
+%package cli
+Summary:        Command-line launcher for the Zed editor
+Requires:       zed = %{version}-%{release}
+
+%description cli
+The zed command, which opens files and folders in the Zed editor.
 
 %prep
 %setup -q -n zed.app
@@ -39,11 +48,15 @@ cp -a share/icons %{buildroot}%{_datadir}/
 
 %files
 /opt/zed
-%{_bindir}/zed
 %{_datadir}/applications/dev.zed.Zed.desktop
 %{_datadir}/icons/hicolor/*/apps/zed.png
 
+%files cli
+%{_bindir}/zed
+
 %changelog
+* Fri Dec 11 2026 roworu - 1.32.0-3
+- move /usr/bin/zed to a zed-cli subpackage to stop file clash with terra's zed-cli
 * Fri Dec 11 2026 roworu - 1.32.0-2
 - disable the built-in updater with a ZED_UPDATE_EXPLANATION wrapper
 * Thu Dec 10 2026 github-actions - 1.32.0-1
