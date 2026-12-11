@@ -4,7 +4,7 @@
 %global __strip /bin/true
 
 Name:           dotmod
-Version:        0.1.9
+Version:        0.1.10
 Release:        1%{?dist}
 Summary:        Dotfiles manager with modules, profiles and age secrets
 License:        Unspecified
@@ -29,6 +29,13 @@ install -Dpm 0755 %{SOURCE0} %{buildroot}%{_bindir}/dotmod
 %{_bindir}/dotmod
 
 %changelog
+* Fri Dec 11 2026 github-actions - 0.1.10-1
+- update to 0.1.10
+
+  - a `[[part]]` folder whose name has no `_` is no longer linked as common files when its `when` doesn't match
+  - live and traced hooks can use `shutil.rmtree` and `tempfile.TemporaryDirectory`: their removals are no longer taken for writes into the dotfiles repo, and removing a dir `install()` never touched is rejected before any file in it goes
+  - the hook template from `dotmod new --hook` no longer trips dotmod's own lint warning
+  - a stored `uninstall()` blocked for writing into the dotfiles repo is retried with the repo's `_hook.py`, so a fixed hook gets unstuck
 * Thu Dec 10 2026 github-actions - 0.1.9-1
 - update to 0.1.9
 
