@@ -59,7 +59,6 @@ jobs:
       - uses: actions/download-artifact@v8
         with:
           pattern: rpms-*
-          merge-multiple: true
           path: out/rpms
       # one package at a time, so conflicting packages (ghostty, ghostty-master) can swap
       - name: install and test each package
@@ -69,7 +68,7 @@ jobs:
             p=$(basename "$d")
             echo "== $p"
             [ -f "$d/test" ] || { echo "missing $d/test"; failed=1; continue; }
-            dnf -y install --allowerasing out/rpms/"$p"-[0-9]*.rpm && timeout 60 bash -e "$d/test" || failed=1
+            dnf -y install --allowerasing out/rpms/rpms-"$p"/*.rpm && timeout 60 bash -e "$d/test" || failed=1
           done
           exit "$failed"
 
