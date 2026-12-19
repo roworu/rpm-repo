@@ -2,9 +2,9 @@
 %global _build_id_links none
 %global __brp_python_bytecompile %{nil}
 # latest commit on main, kept current by scripts/check-updates.sh
-%global commit 90c60853de95b1131cb560f443e429b22950bf1f
+%global commit 5707cac2801a739718724905a9e3851db3083495
 %global shortcommit %(echo %{commit} | cut -c1-7)
-%global commit_date 20261210
+%global commit_date 20261218
 %global base_version 1.4.1
 # from minimum_zig_version in build.zig.zon, kept current by scripts/check-updates.sh
 %global zig_version 0.17.0
@@ -64,6 +64,33 @@ rm %{buildroot}%{_datadir}/terminfo/g/ghostty
 %{_datadir}/zsh/site-functions/_ghostty
 
 %changelog
+* Sat Dec 19 2026 github-actions - 1.4.1~dev^20261218git5707cac-1
+- update to 1.4.1~dev^20261218git5707cac
+  - po/zh_TW: translate new strings
+  - deps: Update iTerm2 color schemes
+  - Update iTerm2 colorschemes (#15592)
+  - Update VOUCHED list (#15595)
+  - Update VOUCHED list (#15599)
+  - datastruct: remove compat/thread and use std.Io.Condition.waitTimeout
+  - datastruct: remove compat/thread and use std.Io.Condition.waitTimeout (#15600)
+  - macOS: allow dragging window by single-tab title label
+  - Update VOUCHED list (#15609)
+  - macOS: allow dragging window by single-tab title label (#15610)
+  - datastruct: recheck for room when a timed push times out
+  - nix: leave `vendor` out of libghostty's source
+  - nix: leave `vendor` out of libghostty's source (#15616)
+  - termio: don't pass an inherited OSC7577_TOKEN to child processes
+  - build(deps): bump softprops/action-gh-release from 3.0.5 to 3.0.6
+  - Update VOUCHED list (#15625)
+  - cli: report errors from compatibility handlers
+  - cli: report errors from compatibility handlers (#15626)
+  - build(deps): bump peter-evans/create-pull-request from 8.1.3 to 8.1.4
+  - build(deps): bump cachix/install-nix-action from 32.1.0 to 32.1.1
+  - build(deps): bump cachix/install-nix-action from 32.1.0 to 32.1.1 (#15632)
+  - build(deps): bump peter-evans/create-pull-request from 8.1.3 to 8.1.4 (#15631)
+  - po/zh_TW: translate new strings (#15398)
+  - Update VOUCHED list (#15636)
+  - Update VOUCHED list (#15640)
 * Thu Dec 10 2026 github-actions - 1.4.1~dev^20261210git90c6085-1
 - update to 1.4.1~dev^20261210git90c6085
   - terminal: clear every row of a wrapped line for redraw=last
