@@ -1,7 +1,7 @@
 %global debug_package %{nil}
 
 Name:           gh
-Version:        2.107.0
+Version:        2.108.0
 Release:        1%{?dist}
 Summary:        GitHub command line tool
 License:        MIT
@@ -39,6 +39,74 @@ bin/gh completion -s fish > %{buildroot}%{_datadir}/fish/vendor_completions.d/gh
 %{_datadir}/fish/vendor_completions.d/gh.fish
 
 %changelog
+* Mon Dec 21 2026 github-actions - 2.108.0-1
+- update to 2.108.0
+  ## Security
+
+  Two security vulnerabilities have been identified and fixed in this release. Users are advised to update `gh` to version `v2.108.0` as soon as possible.
+
+  `gh codespace cp` could treat a local source filename beginning with `-` as an `scp` option instead of a path.
+
+  See https://github.com/cli/cli/security/advisories/GHSA-jxhj-jfw3-9f2v for more information.
+
+  A committed manifest in a script extension could redirect `gh extension upgrade` into a different installed extension.
+
+  See https://github.com/cli/cli/security/advisories/GHSA-pm92-hqc9-6v6p for more information.
+
+  ## New logins use expiring credentials by default
+
+  `gh auth login` now uses expiring credentials by default and refreshes them automatically. Use `--no-expiring` to prefer a non-expiring token, or set `expiring_credentials` to `disabled`. For more information, workarounds, and to give feedback if you opt-out, see [the pinned issue](https://github.com/cli/cli/issues/15361).
+
+  We recommend upgrading, logging out with `gh auth logout`, then logging back in with `gh auth login` to secure your workflows with expiring credentials. `gh auth logout` will safely revoke your never expiring token.
+
+  ## `gh skill` performance enhancements
+
+  `gh skill install` and skill listing are now much faster. Large skills and bulk installs can now complete about **37x faster** on average, and up to **110x faster**.
+
+  ## Listen for pull request comments
+
+  GitHub Event Streams now emits `com.github.pull_request.comment.created.v1` when someone posts a comment on a pull request:
+
+  ```shell
+  # Wait for the next pull request comment
+  gh event listen --resource https://github.com/OWNER/REPO/pull/NUMBER --event com.github.pull_request.comment.created.v1
+  ```
+
+  The event's `data.api_url` points to the new comment. Pull request review comments continue to use `com.github.pull_request.review.submitted.v1`.
+
+  > [!NOTE]
+  > GitHub Event Streams is in preview on github.com and requires an enabled account. See the [Event Streams documentation and preview waitlist](https://gh.io/event-streams-docs).
+
+  ## What's Changed
+
+  ### ✨ Features
+
+  * Default `gh auth login` to expiring credentials by @BagToad and @babakks in [#15108](https://github.com/cli/cli/pull/15108)
+  * Speed up `gh skill install` with GraphQL batching and tree reuse by @BagToad in [#15365](https://github.com/cli/cli/pull/15365)
+  * Add pull request comment-created Event Streams support by @babakks in [#15371](https://github.com/cli/cli/pull/15371)
+
+  ### 🐛 Fixes
+
+  * fix(auth): protect token refresh against hung and interrupted exchanges by @babakks in [#15360](https://github.com/cli/cli/pull/15360)
+
+  ### 📚 Docs & Chores
+
+  * Document not to interrupt `gh` while it may be refreshing a token by @babakks in [#15335](https://github.com/cli/cli/pull/15335)
+  * Announce expiring tokens by default by @babakks in [#15363](https://github.com/cli/cli/pull/15363)
+
+  ### :dependabot: Dependencies
+
+  * chore(deps): bump `golang.org/x/net` from 0.63.0 to 0.64.0 by @babakks in [#15336](https://github.com/cli/cli/pull/15336)
+  * chore(deps): bump the `codeql-actions` group from 4.39.5 to 4.39.6 by @dependabot in [#15338](https://github.com/cli/cli/pull/15338)
+  * chore(deps): bump `golang.org/x/text` from 0.44.0 to 0.45.0 by @dependabot in [#15340](https://github.com/cli/cli/pull/15340)
+  * chore(deps): bump `github.com/sigstore/sigstore-go` from 1.4.1 to 1.4.2 by @steiza in [#15362](https://github.com/cli/cli/pull/15362)
+  * chore(deps): bump `github.com/zalando/go-keyring` from 0.2.8 to 0.2.9 by @dependabot in [#15356](https://github.com/cli/cli/pull/15356)
+  * chore(deps): bump `google.golang.org/grpc` from 1.85.0 to 1.86.0 by @dependabot in [#15337](https://github.com/cli/cli/pull/15337)
+  * chore(deps): bump `govulncheck` from 1.8.0 to 1.11.0 by @github-actions[bot] in [#15367](https://github.com/cli/cli/pull/15367)
+  * chore(deps): bump `charm.land/bubbletea/v2` from 2.2.0 to 2.3.0 by @dependabot in [#15339](https://github.com/cli/cli/pull/15339)
+  * chore(deps): bump `semver` from 7.8.5 to 7.8.6 in `evals` by @dependabot in [#15372](https://github.com/cli/cli/pull/15372)
+
+  **Full Changelog**: https://github.com/cli/cli/compare/v2.107.0...v2.108.0
 * Fri Dec 11 2026 github-actions - 2.107.0-1
 - update to 2.107.0
   ## Create SHA-256 repositories
