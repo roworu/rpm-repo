@@ -2,7 +2,7 @@
 %global _build_id_links none
 %global __brp_python_bytecompile %{nil}
 # latest commit on main, kept current by scripts/check-updates.sh
-%global commit 5123a918e0fcac363bbeeb8fbb906a72eaa7a6d8
+%global commit 546aed3779c827bacceacc66dac884916ff73992
 %global shortcommit %(echo %{commit} | cut -c1-7)
 %global commit_date 20261221
 %global base_version 1.4.1
@@ -64,6 +64,9 @@ rm %{buildroot}%{_datadir}/terminfo/g/ghostty
 %{_datadir}/zsh/site-functions/_ghostty
 
 %changelog
+* Mon Dec 21 2026 github-actions - 1.4.1~dev^20261221git546aed3-1
+- update to 1.4.1~dev^20261221git546aed3
+  - Update VOUCHED list (#15668)
 * Mon Dec 21 2026 github-actions - 1.4.1~dev^20261221git5123a91-1
 - update to 1.4.1~dev^20261221git5123a91
   - build(deps): bump cachix/install-nix-action from 32.1.0 to 32.1.1 (#15632)
