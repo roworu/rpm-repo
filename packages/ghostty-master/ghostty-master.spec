@@ -22,6 +22,8 @@ Source1:        https://ziglang.org/download/%{zig_version}/zig-x86_64-linux-%{z
 BuildRequires:  gtk4-devel libadwaita-devel gtk4-layer-shell-devel libglvnd-devel libX11-devel
 BuildRequires:  gettext ncurses blueprint-compiler
 Conflicts:      ghostty
+# we ship the kio servicemenu ourselves, replace terra's split package
+Obsoletes:      ghostty-kio
 ExclusiveArch:  x86_64
 
 %description
@@ -96,6 +98,10 @@ rm %{buildroot}%{_datadir}/terminfo/g/ghostty
   - gtk: free GError when dmabuf texture build fails
   - gtk: free GError on dmabuf texture build failure (#15656)
   -  gtk: tighten frame ownership in texture rebuilds (#15654)
+
+* Wed Dec 16 2026 roworu - 1.4.1~dev^20261210git90c6085-2
+- obsolete ghostty-kio, its file is already in this package
+
 * Thu Dec 10 2026 github-actions - 1.4.1~dev^20261210git90c6085-1
 - update to 1.4.1~dev^20261210git90c6085
   - terminal: clear every row of a wrapped line for redraw=last

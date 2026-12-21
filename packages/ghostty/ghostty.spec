@@ -6,7 +6,7 @@
 
 Name:           ghostty
 Version:        1.4.0
-Release:        4%{?dist}
+Release:        5%{?dist}
 Summary:        Fast, feature-rich, GPU-accelerated terminal emulator
 License:        MIT
 URL:            https://ghostty.org
@@ -16,6 +16,8 @@ Source1:        https://ziglang.org/download/%{zig_version}/zig-x86_64-linux-%{z
 BuildRequires:  gtk4-devel libadwaita-devel gtk4-layer-shell-devel libglvnd-devel libX11-devel
 BuildRequires:  gettext ncurses
 Conflicts:      ghostty-master
+# we ship the kio servicemenu ourselves, replace terra's split package
+Obsoletes:      ghostty-kio
 ExclusiveArch:  x86_64
 
 %description
@@ -57,6 +59,9 @@ rm %{buildroot}%{_datadir}/terminfo/g/ghostty
 %{_datadir}/zsh/site-functions/_ghostty
 
 %changelog
+* Wed Dec 16 2026 roworu - 1.4.0-5
+- obsolete ghostty-kio, its file is already in this package
+
 * Thu Dec 10 2026 roworu - 1.4.0-4
 - build from the upstream release source on fedora, drop the appimage
 
