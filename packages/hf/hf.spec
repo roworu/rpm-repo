@@ -7,7 +7,7 @@
 %global __requires_exclude_from ^/opt/hf/
 
 Name:           hf
-Version:        2.7.0
+Version:        2.8.0
 Release:        1%{?dist}
 Summary:        Hugging Face Hub command line tool
 License:        Apache-2.0
@@ -41,6 +41,8 @@ ln -s /opt/hf/bin/hf %{buildroot}%{_bindir}/hf
 %{_bindir}/hf
 
 %changelog
+* Mon Dec 21 2026 github-actions - 2.8.0-1
+- update to 2.8.0
 * Thu Dec 10 2026 github-actions - 2.7.0-1
 - update to 2.7.0
 * Thu Dec 10 2026 roworu - 2.6.0-2
