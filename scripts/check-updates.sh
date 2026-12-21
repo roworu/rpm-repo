@@ -54,7 +54,7 @@ update() { # <packages/name/upstream>
     dir=$(dirname "$conf")
     pkg=$(basename "$dir")
     spec=$dir/$pkg.spec
-    unset repo tags version_sed pypi branch
+    unset repo tags version_sed pypi branch version_url version_jq
     # shellcheck disable=SC1090
     . "$conf"
 
@@ -74,6 +74,9 @@ update() { # <packages/name/upstream>
         notes=$(api "compare/$old...$sha" | jq -r '.commits[].commit.message | split("\n")[0]' | tail -30 | sed 's/^/- /')
     elif [ -n "${pypi:-}" ]; then
         latest=$(curl -fsSL "https://pypi.org/pypi/$pypi/json" | jq -r .info.version)
+    elif [ -n "${version_url:-}" ]; then
+        latest=$(curl -fsSL "$version_url" | jq -r "$version_jq")
+        notes=$(api "releases/tags/v$latest" | jq -r '.body // ""' || true)
     elif [ -n "${tags:-}" ]; then
         latest=$(api "tags?per_page=100" | jq -r '.[].name' | grep -E "$tags" | sed "${version_sed:-s/^v//}" | sort -V | tail -1)
         # release notes of the release whose tag maps to the new version, if any

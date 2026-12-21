@@ -1,0 +1,4 @@
+repo=tailscale/tailscale
+# github tags run ahead of the linux builds
+version_url='https://pkgs.tailscale.com/stable/?mode=json'
+version_jq=.TarballsVersion
