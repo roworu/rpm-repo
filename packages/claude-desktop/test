@@ -1,0 +1,2 @@
+# no display in CI, so check that every library the app links resolves
+! ldd /usr/lib/claude-desktop/claude-desktop | grep 'not found'

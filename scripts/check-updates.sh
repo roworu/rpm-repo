@@ -54,7 +54,7 @@ update() { # <packages/name/upstream>
     dir=$(dirname "$conf")
     pkg=$(basename "$dir")
     spec=$dir/$pkg.spec
-    unset repo tags version_sed pypi branch version_url version_jq
+    unset repo tags version_sed pypi branch version_url version_jq apt
     # shellcheck disable=SC1090
     . "$conf"
 
@@ -72,6 +72,9 @@ update() { # <packages/name/upstream>
                 sed -n 's/^ *\.version = "\([0-9.]*\).*/\1/p')/" "$spec"
         latest=$(rpmspec -q --srpm --qf '%{version}' "$spec")
         notes=$(api "compare/$old...$sha" | jq -r '.commits[].commit.message | split("\n")[0]' | tail -30 | sed 's/^/- /')
+    elif [ -n "${apt:-}" ]; then
+        # apt index of a deb repo, newest Version of all listed
+        latest=$(curl -fsSL "$apt" | awk '/^Version:/ {print $2}' | sort -V | tail -1)
     elif [ -n "${pypi:-}" ]; then
         latest=$(curl -fsSL "https://pypi.org/pypi/$pypi/json" | jq -r .info.version)
     elif [ -n "${version_url:-}" ]; then
@@ -130,6 +133,8 @@ update() { # <packages/name/upstream>
     [ -s "$dir/sha256sums" ] || rm -f "$dir/sha256sums"
     if [ -n "${branch:-}" ]; then
         link="https://github.com/$repo/compare/$old...$sha"
+    elif [ -n "${apt:-}" ]; then
+        link=$(rpmspec -q --srpm --qf '%{url}' "$spec")
     elif [ -n "${pypi:-}" ]; then
         link="https://pypi.org/project/$pypi/"
     else
