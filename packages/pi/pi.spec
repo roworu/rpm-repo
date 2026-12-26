@@ -6,7 +6,7 @@
 %global __requires_exclude_from ^/opt/pi/
 
 Name:           pi
-Version:        1.10.0
+Version:        1.12.0
 Release:        1%{?dist}
 Summary:        Terminal coding agent with read, bash, edit and write tools
 License:        MIT
@@ -37,6 +37,17 @@ ln -s /opt/pi/pi %{buildroot}%{_bindir}/pi
 %{_bindir}/pi
 
 %changelog
+* Sat Dec 26 2026 github-actions - 1.12.0-1
+- update to 1.12.0
+  ### Changed
+
+  - Changed the Radius MCP install description
+  - Changed the Google AI Ultra plan's expired sign-in and sign-in errors to say "Please sign in again" instead of "Run /login to sign in again"
+
+  ### Fixed
+
+  - Fixed a moderate ReDoS in version range parsing by updating `semver` to 7.8.6 ([GHSA-rfgr-cjwv-66j6](https://github.com/advisories/GHSA-rfgr-cjwv-66j6))
+  - Fixed the `bash` tool's timeout message for a shell that had already exited counting the shell's run time from after the setup that follows `spawn()` instead of from when `spawn()` returned, so slow setup made a shell that ran `sleep 0.2` report "exited with code 3 after 0 seconds" ([#11613](https://github.com/earendil-works/pi/issues/11613))
 * Mon Dec 21 2026 github-actions - 1.10.0-1
 - update to 1.10.0
   ### New Features
