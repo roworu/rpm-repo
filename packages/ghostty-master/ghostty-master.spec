@@ -2,9 +2,9 @@
 %global _build_id_links none
 %global __brp_python_bytecompile %{nil}
 # latest commit on main, kept current by scripts/check-updates.sh
-%global commit 546aed3779c827bacceacc66dac884916ff73992
+%global commit 44d45fd828674ec65077366c9aa725a7e4741c71
 %global shortcommit %(echo %{commit} | cut -c1-7)
-%global commit_date 20261221
+%global commit_date 20261224
 %global base_version 1.4.1
 # from minimum_zig_version in build.zig.zon, kept current by scripts/check-updates.sh
 %global zig_version 0.17.0
@@ -66,6 +66,16 @@ rm %{buildroot}%{_datadir}/terminfo/g/ghostty
 %{_datadir}/zsh/site-functions/_ghostty
 
 %changelog
+* Sat Dec 26 2026 github-actions - 1.4.1~dev^20261224git44d45fd-1
+- update to 1.4.1~dev^20261224git44d45fd
+  - build(deps): bump actions/create-github-app-token from 3.4.0 to 3.5.0
+  - build(deps): bump actions/create-github-app-token from 3.4.0 to 3.5.0 (#15670)
+  - Update VOUCHED list (#15680)
+  - Update VOUCHED list (#15685)
+  - build(deps): bump softprops/action-gh-release from 3.0.6 to 3.1.0
+  - build(deps): bump softprops/action-gh-release from 3.0.6 to 3.1.0 (#15689)
+  - Update VOUCHED list (#15696)
+  - Update VOUCHED list (#15706)
 * Mon Dec 21 2026 github-actions - 1.4.1~dev^20261221git546aed3-1
 - update to 1.4.1~dev^20261221git546aed3
   - Update VOUCHED list (#15668)

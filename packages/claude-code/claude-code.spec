@@ -4,7 +4,7 @@
 %global __strip /bin/true
 
 Name:           claude-code
-Version:        2.1.354
+Version:        2.1.358
 Release:        1%{?dist}
 Summary:        Agentic coding tool for the terminal
 License:        LicenseRef-Proprietary
@@ -28,6 +28,11 @@ install -Dpm 0755 claude %{buildroot}%{_bindir}/claude
 %{_bindir}/claude
 
 %changelog
+* Sat Dec 26 2026 github-actions - 2.1.358-1
+- update to 2.1.358
+  ## What's changed
+
+  - Windows: Improved auto mode to check an `rm` in Git Bash whose target isn't written out, such as `cd out && rm -rf *`, instead of asking or refusing
 * Mon Dec 21 2026 github-actions - 2.1.354-1
 - update to 2.1.354
   ## What's changed
