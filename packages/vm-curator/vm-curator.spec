@@ -3,7 +3,7 @@
 %global __strip /bin/true
 
 Name:           vm-curator
-Version:        1.5.0
+Version:        1.5.2
 Release:        1%{?dist}
 Summary:        TUI to build and manage QEMU/KVM virtual machines
 License:        MIT
@@ -34,5 +34,8 @@ install -Dpm 0755 vm-curator %{buildroot}%{_bindir}/vm-curator
 %{_bindir}/vm-curator
 
 %changelog
+* Sat Jan 02 2027 github-actions - 1.5.2-1
+- update to 1.5.2
+  **Full Changelog**: https://github.com/mroboff/vm-curator/compare/v1.5.1...v1.5.2
 * Sat Dec 05 2026 roworu - 1.5.0-1
 - initial package from upstream release binary
