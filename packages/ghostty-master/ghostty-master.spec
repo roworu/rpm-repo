@@ -2,9 +2,9 @@
 %global _build_id_links none
 %global __brp_python_bytecompile %{nil}
 # latest commit on main, kept current by scripts/check-updates.sh
-%global commit 277bf810a6c08c4e8460c2afd7d2d00ce92bfb6d
+%global commit 4ec11bdae3f03915107a4903ec0b3ad8e9725e1f
 %global shortcommit %(echo %{commit} | cut -c1-7)
-%global commit_date 20261227
+%global commit_date 20261231
 %global base_version 1.4.1
 # from minimum_zig_version in build.zig.zon, kept current by scripts/check-updates.sh
 %global zig_version 0.17.0
@@ -66,6 +66,25 @@ rm %{buildroot}%{_datadir}/terminfo/g/ghostty
 %{_datadir}/zsh/site-functions/_ghostty
 
 %changelog
+* Sat Jan 02 2027 github-actions - 1.4.1~dev^20261231git4ec11bd-1
+- update to 1.4.1~dev^20261231git4ec11bd
+  - gtk: release the right button when the context menu opens
+  - Update VOUCHED list (#15728)
+  - Update VOUCHED list (#15731)
+  - Update VOUCHED list (#15734)
+  - gtk: release the right button when the context menu opens (#15663)
+  - gtk: set an offset on the KDE slide object
+  - macos: add unit tests for QuickTerminalSize (#15699)
+  - gtk: set an offset on the KDE slide object (#15735)
+  - build(deps): bump softprops/action-gh-release from 3.1.0 to 3.1.1
+  - build(deps): bump softprops/action-gh-release from 3.1.0 to 3.1.1 (#15741)
+  - Update VOUCHED list (#15749)
+  - build(deps): bump peter-evans/create-pull-request from 8.1.4 to 8.1.5
+  - build(deps): bump peter-evans/create-pull-request from 8.1.4 to 8.1.5 (#15751)
+  - config: add filter option to file formatter
+  - cli: add option filter to `+show-config` action
+  - extra: fix completion of optional options in fish and zsh
+  - feat(cli): add option filter to `+show-config` action (#14206)
 * Sun Dec 27 2026 github-actions - 1.4.1~dev^20261227git277bf81-1
 - update to 1.4.1~dev^20261227git277bf81
   - build(deps): bump actions/create-github-app-token from 3.4.0 to 3.5.0

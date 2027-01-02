@@ -3,7 +3,7 @@
 %global __strip /bin/true
 
 Name:           claude-desktop
-Version:        20.3155.1
+Version:        20.12914.0
 Release:        1%{?dist}
 Summary:        Desktop application for Claude.ai
 License:        LicenseRef-Proprietary AND MIT
@@ -71,6 +71,8 @@ install -Dpm 0644 $res/linux-mime/com.anthropic.Claude.xml \
 %{_datadir}/mime/packages/com.anthropic.Claude.xml
 
 %changelog
+* Sat Jan 02 2027 github-actions - 20.12914.0-1
+- update to 20.12914.0
 * Sun Dec 27 2026 github-actions - 20.3155.1-1
 - update to 20.3155.1
 * Wed Dec 23 2026 roworu - 19.56994.1-1
